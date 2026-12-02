@@ -2,15 +2,16 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../services/api'
-
-const router = useRouter(); const name = ref(''); const email = ref(''); const password = ref(''); const confirmation = ref(''); const error = ref(''); const pending = ref(false)
-async function submit() {
-  error.value = ''
-  if (name.value.trim().length < 3 || !/^\S+@\S+\.\S+$/.test(email.value) || password.value.length < 8) { error.value = 'Complete nombre, correo válido y una contraseña de al menos 8 caracteres.'; return }
-  if (password.value !== confirmation.value) { error.value = 'Las contraseñas no coinciden.'; return }
-  pending.value = true
-  try { await api.post('/auth/register', { full_name: name.value, email: email.value, password: password.value }); await router.replace('/login') }
-  catch (e: any) { error.value = e.response?.data?.detail ?? 'No fue posible crear la cuenta.' } finally { pending.value = false }
-}
+const router = useRouter(); const form = ref({ username: '', first_name: '', paternal_surname: '', maternal_surname: '', age: '', email: '', password: '', phone: '' }); const confirmation = ref(''); const error = ref(''); const pending = ref(false)
+async function submit() { error.value = ''
+  const missing = Object.entries(form.value).filter(([, value]) => !value).map(([key]) => ({ username: 'nombre de usuario', first_name: 'nombre', paternal_surname: 'apellido paterno', maternal_surname: 'apellido materno', age: 'edad', email: 'correo', password: 'contraseña', phone: 'teléfono' }[key] ?? key))
+  if (missing.length) { error.value = `Complete el campo: ${missing.join(', ')}.`; return }
+  if (!/^[a-zA-Z0-9._-]{3,40}$/.test(form.value.username)) { error.value = 'El nombre de usuario debe tener de 3 a 40 caracteres y solo puede usar letras, números, punto, guion o guion bajo.'; return }
+  if (!/^\+?[0-9]{10,15}$/.test(form.value.phone)) { error.value = 'El teléfono debe contener entre 10 y 15 dígitos.'; return }
+  if (!/^\S+@\S+\.\S+$/.test(form.value.email)) { error.value = 'Ingrese un correo electrónico válido.'; return }
+  if (form.value.password.length < 8) { error.value = 'La contraseña debe tener al menos 8 caracteres.'; return }
+  if (Number(form.value.age) < 1 || Number(form.value.age) > 120) { error.value = 'La edad debe estar entre 1 y 120.'; return }
+  if (form.value.password !== confirmation.value) { error.value = 'Las contraseñas no coinciden.'; return }
+  pending.value = true; try { await api.post('/auth/register', { ...form.value, age: Number(form.value.age) }); await router.replace('/login') } catch (e: any) { error.value = e.response?.data?.detail ?? 'No fue posible crear la cuenta.' } finally { pending.value = false } }
 </script>
-<template><section class="auth-card"><p class="eyebrow">TALLER SERENO</p><h1>Crear cuenta</h1><p>La nueva cuenta tendrá acceso de Administrador.</p><form @submit.prevent="submit" novalidate><label>Nombre completo<input v-model.trim="name" required /></label><label>Correo<input v-model.trim="email" type="email" required /></label><label>Contraseña<input v-model="password" type="password" minlength="8" required /></label><label>Confirmar contraseña<input v-model="confirmation" type="password" minlength="8" required /></label><p v-if="error" class="error" role="alert">{{ error }}</p><button :disabled="pending">{{ pending ? 'Creando…' : 'Crear cuenta' }}</button></form><p class="account-link"><RouterLink to="/login">Volver a iniciar sesión</RouterLink></p></section></template>
+<template><section class="auth-card"><p class="eyebrow">TALLER SERENO</p><h1>Crear cuenta</h1><p>Su cuenta recibirá automáticamente el rol Cliente.</p><form @submit.prevent="submit" novalidate><label>Nombre de usuario<input v-model.trim="form.username" placeholder="ejemplo.usuario" autocomplete="username" minlength="3" maxlength="40" required /><small>De 3 a 40 caracteres: letras, números, punto, guion o guion bajo.</small></label><label>Nombre<input v-model.trim="form.first_name" required /></label><label>Apellido paterno<input v-model.trim="form.paternal_surname" required /></label><label>Apellido materno<input v-model.trim="form.maternal_surname" required /></label><label>Edad<input v-model.number="form.age" type="number" min="1" max="120" required /></label><label>Correo<input v-model.trim="form.email" type="email" autocomplete="email" required /></label><label>Teléfono<input v-model.trim="form.phone" inputmode="numeric" maxlength="15" required /></label><label>Contraseña<input v-model="form.password" type="password" autocomplete="new-password" minlength="8" required /><small>Mínimo 8 caracteres.</small></label><label>Confirmar contraseña<input v-model="confirmation" type="password" autocomplete="new-password" minlength="8" required /></label><p v-if="error" class="error">{{ error }}</p><button :disabled="pending">{{ pending ? 'Creando…' : 'Crear cuenta' }}</button></form><p class="account-link"><RouterLink to="/login">Volver a iniciar sesión</RouterLink></p></section></template>

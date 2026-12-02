@@ -1,14 +1,13 @@
-<template>
-  <section>
-    <p class="eyebrow">ADMINISTRACIÓN</p>
-    <h1>Roles</h1>
-    <p>Catálogo cerrado de roles del sistema. La asignación se realiza desde el apartado Usuarios.</p>
-    <div class="grid">
-      <article class="card"><h2>Administrador</h2><p>Gestiona usuarios, roles, clientes y consultas auditadas.</p></article>
-      <article class="card"><h2>Recepcionista</h2><p>Registra y consulta clientes.</p></article>
-      <article class="card"><h2>Asesor</h2><p>Consulta información operativa de clientes.</p></article>
-      <article class="card"><h2>Técnico</h2><p>Acceso limitado a operaciones técnicas.</p></article>
-      <article class="card"><h2>Cliente</h2><p>Acceso a su futuro portal personal.</p></article>
-    </div>
-  </section>
-</template>
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { api } from '../services/api'
+interface CatalogRole { id: number; name: string; is_active: boolean; updated_at: string; assigned_users: number }
+const roles = ref<CatalogRole[]>([]); const name = ref(''); const error = ref(''); const success = ref('')
+async function load() { try { roles.value = (await api.get('/roles')).data } catch (e: any) { error.value = e.response?.data?.detail ?? 'No se pudieron cargar los roles.' } }
+async function create() { error.value = ''; success.value = ''; if (name.value.trim().length < 2) { error.value = 'Ingrese el nombre del rol.'; return }; try { await api.post('/roles', { name: name.value }); name.value = ''; success.value = 'Rol creado.'; await load() } catch (e: any) { error.value = e.response?.data?.detail ?? 'No se pudo crear el rol.' } }
+async function edit(role: CatalogRole) { const updated = window.prompt('Nombre del rol', role.name); if (!updated || updated === role.name) return; try { await api.patch(`/roles/${role.id}`, { name: updated }); success.value = 'Rol actualizado.'; await load() } catch (e: any) { error.value = e.response?.data?.detail ?? 'No se pudo editar el rol.' } }
+async function toggle(role: CatalogRole) { try { await api.patch(`/roles/${role.id}/status`); await load() } catch (e: any) { error.value = e.response?.data?.detail ?? 'No se pudo actualizar el estado.' } }
+async function remove(role: CatalogRole) { if (!window.confirm(`¿Eliminar el rol ${role.name}?`)) return; try { await api.delete(`/roles/${role.id}`); success.value = 'Rol eliminado.'; await load() } catch (e: any) { error.value = e.response?.data?.detail ?? 'No se pudo eliminar el rol.' } }
+onMounted(load)
+</script>
+<template><section><p class="eyebrow">ADMINISTRACIÓN</p><h1>Roles</h1><div class="card"><form class="inline" @submit.prevent="create"><label>Nombre del rol<input v-model.trim="name" required /></label><button>Crear rol</button></form><p v-if="error" class="error">{{ error }}</p><p v-if="success" class="success">{{ success }}</p><table><thead><tr><th>Nombre</th><th>Estado</th><th>Usuarios asignados</th><th>Último cambio</th><th>Acciones</th></tr></thead><tbody><tr v-for="role in roles" :key="role.id"><td>{{ role.name }}</td><td>{{ role.is_active ? 'Habilitado' : 'Deshabilitado' }}</td><td>{{ role.assigned_users }}</td><td>{{ new Date(role.updated_at).toLocaleString() }}</td><td><button @click="edit(role)">Editar</button> <button @click="toggle(role)">{{ role.is_active ? 'Deshabilitar' : 'Habilitar' }}</button> <button @click="remove(role)">Eliminar</button></td></tr></tbody></table></div></section></template>

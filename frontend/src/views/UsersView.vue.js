@@ -1,40 +1,37 @@
 import { onMounted, ref } from 'vue';
 import { api } from '../services/api';
-const roles = [
-    { value: 'ADMINISTRADOR', label: 'Administrador' }, { value: 'RECEPCIONISTA', label: 'Recepcionista' }, { value: 'ASESOR', label: 'Asesor' }, { value: 'TECNICO', label: 'Técnico' }, { value: 'CLIENTE', label: 'Cliente' }
-];
 const users = ref([]);
+const roles = ref([]);
 const error = ref('');
 const success = ref('');
 const saving = ref(false);
-const form = ref({ full_name: '', email: '', password: '', role: 'RECEPCIONISTA' });
+const blank = () => ({ username: '', first_name: '', paternal_surname: '', maternal_surname: '', email: '', password: '', phone: '', age: '', role: '' });
+const form = ref(blank());
 async function load() { try {
-    users.value = (await api.get('/users')).data;
+    const [u, r] = await Promise.all([api.get('/users'), api.get('/roles')]);
+    users.value = u.data;
+    roles.value = r.data.filter(role => role.is_active);
+    if (!form.value.role)
+        form.value.role = roles.value[0]?.name ?? '';
 }
 catch (e) {
-    error.value = e.response?.data?.detail ?? 'No se pudieron cargar los usuarios.';
+    error.value = e.response?.data?.detail ?? 'No se pudieron cargar los datos.';
 } }
-async function createUser() {
-    error.value = '';
-    success.value = '';
-    if (form.value.full_name.trim().length < 3 || !/^\S+@\S+\.\S+$/.test(form.value.email) || form.value.password.length < 8) {
-        error.value = 'Complete nombre, correo válido y una contraseña de al menos 8 caracteres.';
-        return;
-    }
-    saving.value = true;
-    try {
-        await api.post('/users', form.value);
-        success.value = 'Usuario creado correctamente.';
-        form.value = { full_name: '', email: '', password: '', role: 'RECEPCIONISTA' };
-        await load();
-    }
-    catch (e) {
-        error.value = e.response?.data?.detail ?? 'No se pudo crear el usuario.';
-    }
-    finally {
-        saving.value = false;
-    }
+async function createUser() { error.value = ''; success.value = ''; if (Object.values(form.value).some(value => !value) || form.value.password.length < 8 || !/^[a-zA-Z0-9._-]{3,40}$/.test(form.value.username) || Number(form.value.age) < 1 || Number(form.value.age) > 120) {
+    error.value = 'Complete los campos; el nombre de usuario debe tener 3 a 40 caracteres válidos y la edad debe estar entre 1 y 120.';
+    return;
+} ; saving.value = true; try {
+    await api.post('/users', { ...form.value, age: Number(form.value.age) });
+    success.value = 'Usuario creado correctamente.';
+    form.value = blank();
+    await load();
 }
+catch (e) {
+    error.value = e.response?.data?.detail ?? 'No se pudo crear el usuario.';
+}
+finally {
+    saving.value = false;
+} }
 async function updateRole(user) { try {
     await api.patch(`/users/${user.id}/role`, { role: user.role });
     success.value = `Rol de ${user.full_name} actualizado.`;
@@ -53,7 +50,6 @@ __VLS_asFunctionalElement(__VLS_intrinsicElements.p, __VLS_intrinsicElements.p)(
     ...{ class: "eyebrow" },
 });
 __VLS_asFunctionalElement(__VLS_intrinsicElements.h1, __VLS_intrinsicElements.h1)({});
-__VLS_asFunctionalElement(__VLS_intrinsicElements.p, __VLS_intrinsicElements.p)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.div, __VLS_intrinsicElements.div)({
     ...{ class: "grid" },
 });
@@ -65,9 +61,33 @@ __VLS_asFunctionalElement(__VLS_intrinsicElements.form, __VLS_intrinsicElements.
 __VLS_asFunctionalElement(__VLS_intrinsicElements.h2, __VLS_intrinsicElements.h2)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    placeholder: "ejemplo.usuario",
     required: true,
 });
-(__VLS_ctx.form.full_name);
+(__VLS_ctx.form.username);
+__VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
+__VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    required: true,
+});
+(__VLS_ctx.form.first_name);
+__VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
+__VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    required: true,
+});
+(__VLS_ctx.form.paternal_surname);
+__VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
+__VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    required: true,
+});
+(__VLS_ctx.form.maternal_surname);
+__VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
+__VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    type: "number",
+    min: "1",
+    max: "120",
+    required: true,
+});
+(__VLS_ctx.form.age);
 __VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
     type: "email",
@@ -82,20 +102,26 @@ __VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
 });
 (__VLS_ctx.form.password);
 __VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
+__VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
+    inputmode: "numeric",
+    required: true,
+});
+(__VLS_ctx.form.phone);
+__VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.select, __VLS_intrinsicElements.select)({
     value: (__VLS_ctx.form.role),
+    required: true,
 });
 for (const [role] of __VLS_getVForSourceType((__VLS_ctx.roles))) {
     __VLS_asFunctionalElement(__VLS_intrinsicElements.option, __VLS_intrinsicElements.option)({
-        key: (role.value),
-        value: (role.value),
+        key: (role.name),
+        value: (role.name),
     });
-    (role.label);
+    (role.name);
 }
 if (__VLS_ctx.error) {
     __VLS_asFunctionalElement(__VLS_intrinsicElements.p, __VLS_intrinsicElements.p)({
         ...{ class: "error" },
-        role: "alert",
     });
     (__VLS_ctx.error);
 }
@@ -113,9 +139,6 @@ __VLS_asFunctionalElement(__VLS_intrinsicElements.article, __VLS_intrinsicElemen
     ...{ class: "card" },
 });
 __VLS_asFunctionalElement(__VLS_intrinsicElements.h2, __VLS_intrinsicElements.h2)({});
-if (!__VLS_ctx.users.length) {
-    __VLS_asFunctionalElement(__VLS_intrinsicElements.p, __VLS_intrinsicElements.p)({});
-}
 for (const [user] of __VLS_getVForSourceType((__VLS_ctx.users))) {
     __VLS_asFunctionalElement(__VLS_intrinsicElements.div, __VLS_intrinsicElements.div)({
         key: (user.id),
@@ -126,20 +149,24 @@ for (const [user] of __VLS_getVForSourceType((__VLS_ctx.users))) {
     (user.full_name);
     __VLS_asFunctionalElement(__VLS_intrinsicElements.br, __VLS_intrinsicElements.br)({});
     __VLS_asFunctionalElement(__VLS_intrinsicElements.small, __VLS_intrinsicElements.small)({});
+    (user.username ?? 'sin-usuario');
+    (user.age ?? 'Edad no registrada');
+    __VLS_asFunctionalElement(__VLS_intrinsicElements.br, __VLS_intrinsicElements.br)({});
+    __VLS_asFunctionalElement(__VLS_intrinsicElements.small, __VLS_intrinsicElements.small)({});
     (user.email);
+    (user.phone);
     __VLS_asFunctionalElement(__VLS_intrinsicElements.select, __VLS_intrinsicElements.select)({
         ...{ onChange: (...[$event]) => {
                 __VLS_ctx.updateRole(user);
             } },
         value: (user.role),
-        'aria-label': (`Rol de ${user.full_name}`),
     });
     for (const [role] of __VLS_getVForSourceType((__VLS_ctx.roles))) {
         __VLS_asFunctionalElement(__VLS_intrinsicElements.option, __VLS_intrinsicElements.option)({
-            key: (role.value),
-            value: (role.value),
+            key: (role.name),
+            value: (role.name),
         });
-        (role.label);
+        (role.name);
     }
 }
 /** @type {__VLS_StyleScopedClasses['eyebrow']} */ ;
@@ -153,8 +180,8 @@ var __VLS_dollars;
 const __VLS_self = (await import('vue')).defineComponent({
     setup() {
         return {
-            roles: roles,
             users: users,
+            roles: roles,
             error: error,
             success: success,
             saving: saving,

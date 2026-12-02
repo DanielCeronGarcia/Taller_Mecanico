@@ -12,11 +12,12 @@ export const useAuthStore = defineStore('auth', {
             }
             catch (error) {
                 // Evita que un token incompleto deje la pantalla de acceso en un estado inválido.
-                this.logout();
+                this.clearSession();
                 throw error;
             }
         },
         async loadUser() { this.user = (await api.get('/auth/me')).data; },
-        logout() { localStorage.removeItem('access_token'); this.user = null; }
+        clearSession() { localStorage.removeItem('access_token'); this.user = null; },
+        async logout() { await api.post('/auth/logout'); this.clearSession(); }
     }
 });

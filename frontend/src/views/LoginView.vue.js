@@ -7,8 +7,8 @@ const pending = ref(false);
 const auth = useAuthStore();
 async function submit() {
     error.value = '';
-    if (!email.value.includes('@') || password.value.length < 8) {
-        error.value = 'Ingrese un correo válido y una contraseña de al menos 8 caracteres.';
+    if (email.value.trim().length < 3 || password.value.length < 8) {
+        error.value = 'Ingrese un correo o nombre de usuario y una contraseña de al menos 8 caracteres.';
         return;
     }
     pending.value = true;
@@ -16,7 +16,8 @@ async function submit() {
         await auth.login(email.value, password.value);
         // Recarga la aplicación ya autenticada y evita que una navegación interna
         // pendiente mantenga visible la vista de Login.
-        window.location.assign('/clientes');
+        const role = auth.user?.role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleUpperCase('es-MX');
+        window.location.assign(role === 'ADMINISTRADOR' ? '/dashboard' : role === 'RECEPCIONISTA' ? '/clientes' : '/acceso');
     }
     catch (e) {
         error.value = e.response?.data?.detail ?? 'No fue posible iniciar sesión. Intente de nuevo.';
@@ -43,8 +44,7 @@ __VLS_asFunctionalElement(__VLS_intrinsicElements.form, __VLS_intrinsicElements.
 });
 __VLS_asFunctionalElement(__VLS_intrinsicElements.label, __VLS_intrinsicElements.label)({});
 __VLS_asFunctionalElement(__VLS_intrinsicElements.input)({
-    type: "email",
-    autocomplete: "email",
+    autocomplete: "username",
     required: true,
 });
 (__VLS_ctx.email);
@@ -74,16 +74,31 @@ const __VLS_0 = {}.RouterLink;
 /** @type {[typeof __VLS_components.RouterLink, typeof __VLS_components.RouterLink, ]} */ ;
 // @ts-ignore
 const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
-    to: "/crear-cuenta",
+    to: "/recuperar-contrasena",
 }));
 const __VLS_2 = __VLS_1({
-    to: "/crear-cuenta",
+    to: "/recuperar-contrasena",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
 __VLS_3.slots.default;
 var __VLS_3;
+__VLS_asFunctionalElement(__VLS_intrinsicElements.p, __VLS_intrinsicElements.p)({
+    ...{ class: "account-link" },
+});
+const __VLS_4 = {}.RouterLink;
+/** @type {[typeof __VLS_components.RouterLink, typeof __VLS_components.RouterLink, ]} */ ;
+// @ts-ignore
+const __VLS_5 = __VLS_asFunctionalComponent(__VLS_4, new __VLS_4({
+    to: "/crear-cuenta",
+}));
+const __VLS_6 = __VLS_5({
+    to: "/crear-cuenta",
+}, ...__VLS_functionalComponentArgsRest(__VLS_5));
+__VLS_7.slots.default;
+var __VLS_7;
 /** @type {__VLS_StyleScopedClasses['auth-card']} */ ;
 /** @type {__VLS_StyleScopedClasses['eyebrow']} */ ;
 /** @type {__VLS_StyleScopedClasses['error']} */ ;
+/** @type {__VLS_StyleScopedClasses['account-link']} */ ;
 /** @type {__VLS_StyleScopedClasses['account-link']} */ ;
 var __VLS_dollars;
 const __VLS_self = (await import('vue')).defineComponent({

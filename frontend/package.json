@@ -1,5 +1,6 @@
 {
   "name": "taller-mecanico-web",
+  "version": "0.4.0",
   "private": true,
   "scripts": { "dev": "vite", "build": "vue-tsc -b && vite build", "test": "vitest run" },
   "dependencies": { "axios": "^1.7.7", "pinia": "^2.2.2", "vue": "^3.5.0", "vue-router": "^4.4.5" },

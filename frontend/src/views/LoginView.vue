@@ -5,13 +5,14 @@ const email = ref(''); const password = ref(''); const error = ref(''); const pe
 const auth = useAuthStore()
 async function submit() {
   error.value = ''
-  if (!email.value.includes('@') || password.value.length < 8) { error.value = 'Ingrese un correo válido y una contraseña de al menos 8 caracteres.'; return }
+  if (email.value.trim().length < 3 || password.value.length < 8) { error.value = 'Ingrese un correo o nombre de usuario y una contraseña de al menos 8 caracteres.'; return }
   pending.value = true
   try {
     await auth.login(email.value, password.value)
     // Recarga la aplicación ya autenticada y evita que una navegación interna
     // pendiente mantenga visible la vista de Login.
-    window.location.assign('/clientes')
+    const role = auth.user?.role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleUpperCase('es-MX')
+    window.location.assign(role === 'ADMINISTRADOR' ? '/dashboard' : role === 'RECEPCIONISTA' ? '/clientes' : '/acceso')
   }
   catch (e: any) { error.value = e.response?.data?.detail ?? 'No fue posible iniciar sesión. Intente de nuevo.' }
   finally { pending.value = false }
@@ -20,7 +21,8 @@ async function submit() {
 
 <template>
   <section class="auth-card"><p class="eyebrow">TALLER SERENO</p><h1>Bienvenido</h1><p>Inicie sesión para continuar de forma segura.</p>
-    <form @submit.prevent="submit" novalidate><label>Correo<input v-model.trim="email" type="email" autocomplete="email" required /></label><label>Contraseña<input v-model="password" type="password" autocomplete="current-password" minlength="8" required /></label><p v-if="error" class="error" role="alert">{{ error }}</p><button :disabled="pending">{{ pending ? 'Ingresando…' : 'Ingresar' }}</button></form>
+    <form @submit.prevent="submit" novalidate><label>Correo o nombre de usuario<input v-model.trim="email" autocomplete="username" required /></label><label>Contraseña<input v-model="password" type="password" autocomplete="current-password" minlength="8" required /></label><p v-if="error" class="error" role="alert">{{ error }}</p><button :disabled="pending">{{ pending ? 'Ingresando…' : 'Ingresar' }}</button></form>
+    <p class="account-link"><RouterLink to="/recuperar-contrasena">¿Olvidaste tu contraseña?</RouterLink></p>
     <p class="account-link">¿Aún no tiene cuenta? <RouterLink to="/crear-cuenta">Crear cuenta</RouterLink></p>
   </section>
 </template>

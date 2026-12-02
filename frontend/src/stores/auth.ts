@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { api } from '../services/api'
 
-export type Role = 'ADMINISTRADOR' | 'RECEPCIONISTA' | 'ASESOR' | 'TECNICO' | 'CLIENTE'
-export interface User { id: number; email: string; full_name: string; role: Role }
+export type Role = string
+export interface User { id: number; email: string; username?: string; full_name: string; first_name?: string; paternal_surname?: string; maternal_surname?: string; phone?: string; age?: number; role: Role }
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({ user: null as User | null, loading: false }),
@@ -15,11 +15,12 @@ export const useAuthStore = defineStore('auth', {
         await this.loadUser()
       } catch (error) {
         // Evita que un token incompleto deje la pantalla de acceso en un estado inválido.
-        this.logout()
+        this.clearSession()
         throw error
       }
     },
     async loadUser() { this.user = (await api.get<User>('/auth/me')).data },
-    logout() { localStorage.removeItem('access_token'); this.user = null }
+    clearSession() { localStorage.removeItem('access_token'); this.user = null },
+    async logout() { await api.post('/auth/logout'); this.clearSession() }
   }
 })

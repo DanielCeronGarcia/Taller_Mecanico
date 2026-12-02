@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Módulos del sistema de taller mecánico",
+    "locale": "es",
+    "output": "frontend/fases/modulos-del-sistema.html",
+    "quality_profile": "showcase",
+    "repository": { "url": "https://github.com/DanielCeronGarcia/Taller_Mecanico.git", "revision": "59dc11d5bb54b1d161a43c61df934b0cdca50121" }
+  },
+  "layout": { "direction": "right" },
+  "nodes": [
+    { "id": "sistema", "label": "Taller Mecánico", "sublabel": "Módulos funcionales", "sources": [{ "path": "README.md", "line": 1, "end_line": 3 }] },
+    { "id": "acceso", "parent": "sistema", "label": "Acceso y cuenta", "sublabel": "Ingreso y recuperación", "sources": [{ "path": "frontend" }] },
+    { "id": "dashboard", "parent": "sistema", "label": "Dashboard", "sublabel": "Resumen general", "sources": [{ "path": "frontend" }] },
+    { "id": "talleres", "parent": "sistema", "label": "Talleres", "sublabel": "Datos y ubicación", "sources": [{ "path": "backend" }] },
+    { "id": "clientes", "parent": "sistema", "label": "Clientes", "sublabel": "Registro y seguimiento", "sources": [{ "path": "README.md", "line": 23, "end_line": 27 }] },
+    { "id": "vehiculos", "parent": "sistema", "label": "Vehículos", "sublabel": "Vehículo y propietario", "sources": [{ "path": "frontend" }] },
+    { "id": "usuarios", "parent": "sistema", "label": "Usuarios", "sublabel": "Cuentas y roles", "sources": [{ "path": "backend" }] },
+    { "id": "roles", "parent": "sistema", "label": "Roles", "sublabel": "Catálogo de perfiles", "sources": [{ "path": "README.md", "line": 23, "end_line": 30 }] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Acceso y cuenta", "items": ["Iniciar sesión con correo o usuario.", "Crear cuenta y solicitar recuperación de contraseña."] },
+    { "dot": "violet", "title": "Dashboard", "items": ["Consultar un resumen general de usuarios, roles activos y clientes."] },
+    { "dot": "emerald", "title": "Talleres", "items": ["Registrar y consultar talleres con datos fiscales, ubicación y foto.", "Editar, suspender y activar registros; consultar colonias por código postal."] },
+    { "dot": "cyan", "title": "Clientes", "items": ["Registrar clientes y asociarlos a un taller activo.", "Consultar y editar datos; suspender o reactivar sin borrar el registro."] },
+    { "dot": "amber", "title": "Vehículos", "items": ["Registrar vehículos con VIN, placas, datos y foto opcional, asociados a un cliente.", "Consultar detalles, editar y suspender o activar según permisos."] },
+    { "dot": "violet", "title": "Usuarios", "items": ["Crear y consultar cuentas de usuario y asignarles un rol existente."] },
+    { "dot": "rose", "title": "Roles", "items": ["Consultar y administrar el catálogo de roles y su estado.", "Roles base: Administrador, Recepcionista, Asesor, Técnico y Cliente."] },
+    { "dot": "slate", "title": "Alcance", "items": ["Descripción funcional basada en el estado actual del proyecto; el acceso y las acciones dependen del rol.", "Las fuentes fijadas identifican la versión confirmada; existen cambios locales sin confirmar."] }
+  ]
+}
